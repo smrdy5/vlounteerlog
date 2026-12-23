@@ -21,10 +21,10 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const reqUrl = (req.url || '/').split('?')[0];
-  const relativePath = reqUrl === '/' ? 'Index.html' : reqUrl.replace(/^\/+/, '');
+  const relativePath = reqUrl === '/' ? 'index.html' : reqUrl.replace(/^\/+/, '');
   const resolvedPath = path.resolve(ROOT, relativePath);
 
-  if (!resolvedPath.startsWith(ROOT + path.sep) && resolvedPath !== path.join(ROOT, 'Index.html')) {
+  if (!resolvedPath.startsWith(ROOT + path.sep) && resolvedPath !== path.join(ROOT, 'index.html')) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Forbidden');
     return;

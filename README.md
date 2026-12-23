@@ -4,7 +4,7 @@ A simple, zero-build **React 18 + Tailwind CSS** page with a single button that 
 
 ## Setup
 
-1. `APPS_SCRIPT_URL` in [Index.html](Index.html) is already configured to point to your deployed Web App URL:
+1. `APPS_SCRIPT_URL` in [index.html](index.html) is already configured to point to your deployed Web App URL:
 
    ```js
    const APPS_SCRIPT_URL =
@@ -12,5 +12,5 @@ A simple, zero-build **React 18 + Tailwind CSS** page with a single button that 
    ```
 
 2. Use it either way:
-   - **Standalone:** Host [Index.html](Index.html) anywhere (or open it directly in a browser).
-   - **Inside Google Apps Script:** Copy [Code.gs](Code.gs) and [Index.html](Index.html) into your Apps Script project (`Index.html` named `Index`) and deploy as a **Web app**. The button uses `target="_top"` / `window.top.location.href` so it breaks out of the Apps Script iframe cleanly.
+   - **Standalone / GitHub Pages / Vercel / Netlify:** Deploy the repo as-is (`index.html`, `assets/`, and `video/` at root).
+   - **Inside Google Apps Script:** Copy [Code.gs](Code.gs) and paste [index.html](index.html) as an HTML file named `Index`, then deploy as a **Web app**. The button uses `target="_top"` / `window.top.location.replace(...)` so it breaks out of the Apps Script iframe cleanly.
