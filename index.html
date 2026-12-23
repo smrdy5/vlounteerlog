@@ -718,15 +718,18 @@
         );
       }
 
-      /* Hybrid dynamic KV: plays crisp 720p MP4 where autoplay is allowed,
-         and seamlessly swaps to looping animated WebP in strict WebViews (e.g. Telegram iOS)
-         where <video> autoplay is blocked — zero play button, always autoplaying & muted! */
+      /* Dynamic Video KV:
+         - Autoplays crisp 720p MP4 immediately on browsers that allow muted autoplay.
+         - On strict WebViews (e.g. Telegram iOS) where autoplay is blocked, keeps the animated WebP
+           visible underneath (never a grey box) and immediately starts the crisp 25fps MP4 the
+           instant the user taps the video KV or anywhere on the page! */
       const KvVideo = React.memo(function KvVideo({ progressBarRef }) {
         const containerRef = useRef(null);
-        const [useWebpFallback, setUseWebpFallback] = useState(false);
+        const videoElRef = useRef(null);
+        const [isPlaying, setIsPlaying] = useState(false);
+        const [needsTap, setNeedsTap] = useState(false);
 
         useEffect(() => {
-          if (useWebpFallback) return;
           const container = containerRef.current;
           if (!container) return;
 
@@ -753,7 +756,6 @@
           vid.style.objectFit = 'cover';
           vid.style.objectPosition = 'center';
           vid.style.display = 'block';
-          vid.style.backgroundColor = '#dceaff';
 
           const src = document.createElement('source');
           src.src = KV_VIDEO_URL;
@@ -762,24 +764,24 @@
 
           container.innerHTML = '';
           container.appendChild(vid);
-
-          const switchToWebp = () => {
-            if (!cancelled) {
-              if (progressBarRef?.current) {
-                progressBarRef.current.style.width = '0%';
-              }
-              setUseWebpFallback(true);
-            }
-          };
+          videoElRef.current = vid;
 
           const tryPlay = () => {
-            if (cancelled || !vid.paused) return;
+            if (cancelled) return;
             vid.muted = true;
+            vid.defaultMuted = true;
             const p = vid.play();
             if (p && typeof p.then === 'function') {
-              p.catch(() => {
-                // Browser/WebView blocked MP4 autoplay — switch to animated WebP so it autoplays silently!
-                switchToWebp();
+              p.then(() => {
+                if (!cancelled) {
+                  setIsPlaying(true);
+                  setNeedsTap(false);
+                }
+              }).catch(() => {
+                if (!cancelled) {
+                  setIsPlaying(false);
+                  setNeedsTap(true);
+                }
               });
             }
           };
@@ -790,55 +792,119 @@
             }
           };
 
+          const handlePlaying = () => {
+            if (!cancelled) {
+              setIsPlaying(true);
+              setNeedsTap(false);
+            }
+          };
+
+          const handlePause = () => {
+            if (!cancelled && !vid.ended) {
+              setIsPlaying(false);
+              setNeedsTap(true);
+            }
+          };
+
           const handleEnded = () => {
             vid.currentTime = 0;
             tryPlay();
           };
 
-          const handleError = () => switchToWebp();
+          const handleVisibility = () => {
+            if (document.visibilityState === 'visible') tryPlay();
+          };
 
           vid.addEventListener('timeupdate', handleTime);
+          vid.addEventListener('playing', handlePlaying);
+          vid.addEventListener('pause', handlePause);
           vid.addEventListener('loadedmetadata', tryPlay);
           vid.addEventListener('canplay', tryPlay);
           vid.addEventListener('ended', handleEnded);
-          vid.addEventListener('error', handleError);
+          document.addEventListener('visibilitychange', handleVisibility);
 
           vid.load();
           tryPlay();
 
-          // Safety timeout: if video is still paused with no frames after 1.6s, switch to animated WebP
-          const guardTimer = setTimeout(() => {
-            if (!cancelled && vid.paused && vid.readyState < 2) {
-              switchToWebp();
-            }
-          }, 1600);
+          // Start MP4 on the very first touch/click anywhere on the page (required by iOS WKWebView)
+          const unlockOnGesture = () => {
+            if (vid.paused) tryPlay();
+          };
+          document.addEventListener('touchstart', unlockOnGesture, { passive: true });
+          document.addEventListener('click', unlockOnGesture, { passive: true });
 
           return () => {
             cancelled = true;
-            clearTimeout(guardTimer);
             vid.removeEventListener('timeupdate', handleTime);
+            vid.removeEventListener('playing', handlePlaying);
+            vid.removeEventListener('pause', handlePause);
             vid.removeEventListener('loadedmetadata', tryPlay);
             vid.removeEventListener('canplay', tryPlay);
             vid.removeEventListener('ended', handleEnded);
-            vid.removeEventListener('error', handleError);
+            document.removeEventListener('visibilitychange', handleVisibility);
+            document.removeEventListener('touchstart', unlockOnGesture);
+            document.removeEventListener('click', unlockOnGesture);
             vid.pause();
             vid.removeAttribute('src');
             container.innerHTML = '';
+            videoElRef.current = null;
           };
-        }, [useWebpFallback, progressBarRef]);
+        }, [progressBarRef]);
 
-        if (useWebpFallback) {
-          return (
+        function handleTapPlay(e) {
+          e.stopPropagation();
+          const vid = videoElRef.current;
+          if (!vid) return;
+          vid.muted = true;
+          vid.defaultMuted = true;
+          const p = vid.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              setIsPlaying(true);
+              setNeedsTap(false);
+            }).catch(() => {});
+          }
+        }
+
+        return (
+          <div
+            onClick={handleTapPlay}
+            className={`relative h-full w-full ${needsTap ? 'cursor-pointer' : ''}`}
+          >
+            {/* Animated WebP visible underneath until MP4 is actively playing (zero grey flash) */}
             <img
               src={KV_ANIMATED_WEBP_URL}
               alt="7 មករា — Dynamic Video KV"
-              className="h-full w-full object-cover object-center block select-none"
+              className={`absolute inset-0 h-full w-full object-cover object-center block select-none transition-opacity duration-300 ${
+                isPlaying ? 'opacity-0 pointer-events-none' : 'opacity-100'
+              }`}
               draggable="false"
             />
-          );
-        }
 
-        return <div ref={containerRef} className="h-full w-full" />;
+            {/* Crisp 25fps 720p MP4 — fades in cleanly once playing */}
+            <div
+              ref={containerRef}
+              className={`absolute inset-0 h-full w-full transition-opacity duration-300 ${
+                isPlaying ? 'opacity-100' : 'opacity-0'
+              }`}
+            />
+
+            {/* Subtle bottom-right tap pill shown ONLY when WebView blocks autoplay */}
+            {needsTap && !isPlaying && (
+              <button
+                type="button"
+                onClick={handleTapPlay}
+                aria-label="Play video"
+                className="absolute bottom-2.5 right-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-[#072f8f]/75 px-3 py-1 text-[11px] font-semibold text-white shadow-lg backdrop-blur-md active:scale-95 transition"
+              >
+                <svg className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5.5v13l10-6.5L8 5.5z" />
+                </svg>
+                Tap to play
+              </button>
+            )}
+          </div>
+        );
       });
 
       function App() {
