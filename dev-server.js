@@ -16,6 +16,7 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
+  '.webp': 'image/webp',
   '.ico': 'image/x-icon',
 };
 
