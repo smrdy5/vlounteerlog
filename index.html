@@ -717,6 +717,103 @@
         );
       }
 
+      /* Native HTML video component — preserves literal muted/playsinline/webkit-playsinline attributes for iOS Safari & Telegram WKWebView */
+      function KvVideo({ onProgress }) {
+        const wrapRef = useRef(null);
+        const [blocked, setBlocked] = useState(false);
+
+        useEffect(() => {
+          const vid = wrapRef.current?.querySelector('video');
+          if (!vid) return;
+
+          vid.muted = true;
+          vid.defaultMuted = true;
+          vid.setAttribute('muted', '');
+          vid.setAttribute('playsinline', '');
+          vid.setAttribute('webkit-playsinline', '');
+          vid.setAttribute('autoplay', '');
+          vid.setAttribute('loop', '');
+
+          const tryPlay = () => {
+            const p = vid.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => setBlocked(false)).catch(() => setBlocked(true));
+            }
+          };
+
+          const handleTime = () => {
+            if (vid.duration && onProgress) {
+              onProgress((vid.currentTime / vid.duration) * 100);
+            }
+          };
+          const handlePlaying = () => setBlocked(false);
+
+          vid.addEventListener('timeupdate', handleTime);
+          vid.addEventListener('playing', handlePlaying);
+          vid.addEventListener('canplay', tryPlay);
+
+          // Kick off playback immediately
+          tryPlay();
+
+          // If iOS Low Power Mode paused autoplay, resume on first user touch
+          const unlockOnGesture = () => {
+            if (vid.paused) tryPlay();
+          };
+          window.addEventListener('touchstart', unlockOnGesture, { passive: true, once: true });
+          window.addEventListener('click', unlockOnGesture, { passive: true, once: true });
+
+          return () => {
+            vid.removeEventListener('timeupdate', handleTime);
+            vid.removeEventListener('playing', handlePlaying);
+            vid.removeEventListener('canplay', tryPlay);
+            window.removeEventListener('touchstart', unlockOnGesture);
+            window.removeEventListener('click', unlockOnGesture);
+          };
+        }, [onProgress]);
+
+        function handleManualPlay() {
+          const vid = wrapRef.current?.querySelector('video');
+          if (!vid) return;
+          vid.muted = true;
+          vid.play().then(() => setBlocked(false)).catch(() => {});
+        }
+
+        const videoMarkup = {
+          __html: `<video
+            src="${KV_VIDEO_URL}#t=0.001"
+            autoplay
+            loop
+            muted
+            playsinline
+            webkit-playsinline
+            preload="auto"
+            disablepictureinpicture
+            aria-label="7 មករា — Dynamic Video KV"
+            style="width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#dceaff;"
+          ><source src="${KV_VIDEO_URL}#t=0.001" type="video/mp4" /></video>`,
+        };
+
+        return (
+          <div className="relative h-full w-full">
+            <div ref={wrapRef} className="h-full w-full" dangerouslySetInnerHTML={videoMarkup} />
+            {blocked && (
+              <button
+                type="button"
+                onClick={handleManualPlay}
+                aria-label="Play video"
+                className="absolute inset-0 z-20 flex items-center justify-center bg-slate-900/20 backdrop-blur-[2px] transition hover:bg-slate-900/30"
+              >
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-khblue shadow-xl ring-4 ring-white/40">
+                  <svg className="w-6 h-6 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M8 5.5v13l10-6.5L8 5.5z" />
+                  </svg>
+                </span>
+              </button>
+            )}
+          </div>
+        );
+      }
+
       function App() {
         const [redirecting, setRedirecting] = useState(false);
         const [launchStage, setLaunchStage] = useState('connecting');
@@ -725,20 +822,8 @@
         const [cardSpot, setCardSpot] = useState({ x: 50, y: 20, active: false });
         const [ripple, setRipple] = useState(null);
 
-        const videoRef = useRef(null);
         const kvRef = useRef(null);
         const cardRef = useRef(null);
-
-        // Enforce silent autoplay across browsers
-        useEffect(() => {
-          const vid = videoRef.current;
-          if (!vid) return;
-          vid.muted = true;
-          vid.defaultMuted = true;
-          vid.play().catch(() => {
-            // Autoplay fallback handled by browser policy
-          });
-        }, []);
 
         const triggerRedirect = useCallback(() => {
           if (redirecting) return;
@@ -839,12 +924,6 @@
           setCardSpot((prev) => ({ ...prev, active: false }));
         }
 
-        function handleTimeUpdate() {
-          const vid = videoRef.current;
-          if (!vid || !vid.duration) return;
-          setVideoProgress((vid.currentTime / vid.duration) * 100);
-        }
-
         return (
           <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between kv-bg">
             {/* Ambient animated background layers */}
@@ -873,9 +952,9 @@
             <BottomWaves />
 
             {/* Subtle Top Brand Bar */}
-            <header className="enter-1 w-full max-w-[1180px] mx-auto px-6 pt-6 flex items-center justify-between">
-              <div className="group flex items-center gap-3.5 cursor-default">
-                <BrandLogo className="h-9 sm:h-11 w-auto transition-transform duration-300 group-hover:scale-[1.03]" />
+            <header className="enter-1 w-full max-w-[1180px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6 flex items-center justify-between">
+              <div className="group flex items-center gap-3 cursor-default">
+                <BrandLogo className="h-8 sm:h-11 w-auto transition-transform duration-300 group-hover:scale-[1.03]" />
                 <span className="hidden sm:block h-7 w-px bg-khblue/15" />
                 <div className="hidden sm:flex flex-col leading-tight">
                   <span className="text-xs font-bold tracking-tight text-slate-800">
@@ -887,22 +966,22 @@
                 </div>
               </div>
 
-              <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-khblue/15 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-khblue shadow-sm backdrop-blur-md transition hover:border-khblue/30 hover:bg-white">
-                <span className="relative flex h-2 w-2">
+              <span className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-khblue/15 bg-white/80 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[10.5px] sm:text-xs font-semibold text-khblue shadow-sm backdrop-blur-md transition hover:border-khblue/30 hover:bg-white">
+                <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="relative inline-flex h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full bg-emerald-500" />
                 </span>
-                System Online
+                Online
               </span>
             </header>
 
             {/* Wide Two-Column Banner Section */}
             <main
-              className={`flex-1 flex items-center w-full max-w-[1180px] mx-auto px-6 py-8 lg:py-10 transition-all ${
+              className={`flex-1 flex items-center w-full max-w-[1180px] mx-auto px-4 sm:px-6 py-4 sm:py-8 lg:py-10 transition-all ${
                 redirecting ? 'page-exiting' : ''
               }`}
             >
-              <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+              <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-5 sm:gap-8 lg:gap-10">
                 {/* LEFT: Interactive 3D Dynamic Video KV Banner */}
                 <section className="enter-2 lg:col-span-8">
                   <div
@@ -912,24 +991,13 @@
                   >
                     <div
                       ref={kvRef}
-                      className="kv-frame relative overflow-hidden rounded-[1.75rem] bg-white p-1.5 sm:p-2"
+                      className="kv-frame relative overflow-hidden rounded-[1.35rem] sm:rounded-[1.75rem] bg-white p-1 sm:p-2"
                       style={{
                         transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                       }}
                     >
-                      <div className="relative overflow-hidden rounded-[1.35rem] aspect-[16/9] bg-[#eef5ff]">
-                        <video
-                          ref={videoRef}
-                          src={KV_VIDEO_URL}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          preload="auto"
-                          onTimeUpdate={handleTimeUpdate}
-                          aria-label="7 មករា — Dynamic Video KV"
-                          className="h-full w-full object-cover object-center block"
-                        />
+                      <div className="relative overflow-hidden rounded-[1.05rem] sm:rounded-[1.35rem] aspect-[16/9] bg-[#dceaff]">
+                        <KvVideo onProgress={setVideoProgress} />
 
                         {/* Subtle interactive glossy sheen */}
                         <div
@@ -953,7 +1021,7 @@
                   </div>
 
                   {/* Interactive Feature Strip below KV */}
-                  <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+                  <div className="mt-3 sm:mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-3.5 sm:gap-x-6 gap-y-1.5 text-[11px] sm:text-xs font-semibold text-slate-600">
                     <span className="feature-pill inline-flex items-center gap-1.5 cursor-default">
                       <span className="feature-icon flex h-5 w-5 items-center justify-center rounded-md bg-khblue/10 text-khblue">
                         <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -989,7 +1057,7 @@
                     ref={cardRef}
                     onMouseMove={handleCardMove}
                     onMouseLeave={handleCardLeave}
-                    className="launch-card w-full max-w-[360px] rounded-[1.75rem] px-7 py-8 sm:px-8 sm:py-9 text-center"
+                    className="launch-card w-full max-w-[360px] rounded-[1.5rem] sm:rounded-[1.75rem] px-5 py-6 sm:px-8 sm:py-9 text-center"
                   >
                     {/* Cursor-tracking ambient spotlight */}
                     <div
@@ -1009,26 +1077,26 @@
                           className="logo-halo pointer-events-none absolute inset-2 rounded-full bg-gradient-to-tr from-khblue/35 via-sky-300/20 to-khred/35 blur-xl"
                         />
                         <div className="logo-float relative">
-                          <Jan7Logo className="h-[5.5rem] sm:h-24 w-auto drop-shadow-[0_6px_16px_rgba(11,70,196,0.12)]" />
+                          <Jan7Logo className="h-16 sm:h-24 w-auto drop-shadow-[0_6px_16px_rgba(11,70,196,0.12)]" />
                         </div>
                       </div>
                     </div>
 
-                    <div className="relative z-10 mt-4 inline-flex items-center gap-1.5 rounded-full bg-khblue/[0.07] px-3 py-1 text-[11px] font-bold tracking-wide uppercase text-khblue">
+                    <div className="relative z-10 mt-3 sm:mt-4 inline-flex items-center gap-1.5 rounded-full bg-khblue/[0.07] px-3 py-1 text-[10.5px] sm:text-[11px] font-bold tracking-wide uppercase text-khblue">
                       Official Gateway
                     </div>
 
-                    <h1 className="relative z-10 mt-4 font-display text-2xl sm:text-[1.7rem] font-extrabold tracking-tight text-slate-900">
+                    <h1 className="relative z-10 mt-2.5 sm:mt-4 font-display text-xl sm:text-[1.7rem] font-extrabold tracking-tight text-slate-900">
                       Registration
                     </h1>
-                    <p className="relative z-10 mt-1.5 text-sm leading-relaxed text-slate-500">
+                    <p className="relative z-10 mt-1 text-xs sm:text-sm leading-relaxed text-slate-500">
                       Click the button below to continue to the registration form.
                     </p>
 
-                    <div className="relative z-10 my-6 h-px w-full bg-gradient-to-r from-transparent via-khblue/20 to-transparent" />
+                    <div className="relative z-10 my-4 sm:my-6 h-px w-full bg-gradient-to-r from-transparent via-khblue/20 to-transparent" />
 
                     {/* Status row */}
-                    <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3.5 py-1.5 text-[11.5px] font-semibold text-emerald-700">
+                    <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3 py-1 text-[11px] sm:text-[11.5px] font-semibold text-emerald-700">
                       <span className="relative flex h-2 w-2">
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
@@ -1042,7 +1110,7 @@
                       target="_top"
                       onClick={handleClick}
                       aria-disabled={redirecting}
-                      className={`btn-cta group relative z-10 mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(11,70,196,0.45)] focus:outline-none focus:ring-4 focus:ring-khblue/25 ${
+                      className={`btn-cta group relative z-10 mt-4 sm:mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 sm:py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(11,70,196,0.45)] focus:outline-none focus:ring-4 focus:ring-khblue/25 ${
                         redirecting ? 'pointer-events-none opacity-95 scale-[0.99]' : ''
                       }`}
                     >
@@ -1105,7 +1173,7 @@
 
             {/* Footer sitting cleanly over the KV waves */}
             <footer
-              className={`enter-4 w-full max-w-[1180px] mx-auto px-6 pb-5 pt-4 text-center ${
+              className={`enter-4 w-full max-w-[1180px] mx-auto px-4 sm:px-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3 sm:pt-4 text-center ${
                 redirecting ? 'page-exiting' : ''
               }`}
             >
