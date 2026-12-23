@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ស្មារតីជាតិ — National Resilience Portal</title>
+
+    <!-- Fonts (Latin + Khmer) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Kantumruy Pro', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              display: ['Plus Jakarta Sans', 'Kantumruy Pro', 'Inter', 'sans-serif'],
+              khmer: ['Kantumruy Pro', 'Inter', 'sans-serif'],
+            },
+            colors: {
+              khblue: '#0b46c4',
+              khblueDeep: '#072f8f',
+              khred: '#e01b24',
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      html,
+      body {
+        font-family: 'Inter', 'Kantumruy Pro', ui-sans-serif, system-ui, sans-serif;
+        background-color: #edf4ff;
+        color: #0f1f40;
+      }
+
+      /* Staggered entrance choreography */
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(22px) scale(0.985);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes slideInRight {
+        from {
+          opacity: 0;
+          transform: translateX(26px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0) scale(1);
+        }
+      }
+
+      .enter-1 {
+        animation: fadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .enter-2 {
+        animation: fadeUp 0.75s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .enter-3 {
+        animation: slideInRight 0.75s 0.16s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+      .enter-4 {
+        animation: fadeUp 0.7s 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      /* Sky-blue radial ambient background */
+      .kv-bg {
+        background:
+          radial-gradient(ellipse 75% 60% at 25% 15%, rgba(255, 255, 255, 0.95) 0%, rgba(219, 234, 254, 0.55) 55%, transparent 100%),
+          radial-gradient(circle at 88% 12%, rgba(224, 27, 36, 0.08) 0%, transparent 45%),
+          radial-gradient(circle at 12% 88%, rgba(11, 70, 196, 0.12) 0%, transparent 50%),
+          linear-gradient(155deg, #f4f8ff 0%, #e4effe 48%, #f8fbff 100%);
+      }
+
+      /* Subtle dot grid */
+      .dot-grid {
+        background-image: radial-gradient(rgba(11, 70, 196, 0.11) 1px, transparent 1px);
+        background-size: 28px 28px;
+        -webkit-mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 25%, transparent 100%);
+        mask-image: radial-gradient(ellipse 72% 64% at 50% 45%, #000 25%, transparent 100%);
+      }
+
+      /* Floating ambient orbs & light rays */
+      @keyframes floatOrbA {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        50% {
+          transform: translate3d(28px, -22px, 0) scale(1.08);
+        }
+      }
+
+      @keyframes floatOrbB {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        50% {
+          transform: translate3d(-24px, 20px, 0) scale(1.06);
+        }
+      }
+
+      .orb-blue {
+        animation: floatOrbA 13s ease-in-out infinite;
+      }
+      .orb-red {
+        animation: floatOrbB 16s ease-in-out infinite;
+      }
+
+      /* Floating tiny particles */
+      @keyframes particleRise {
+        0% {
+          transform: translateY(0) scale(0.8);
+          opacity: 0;
+        }
+        20% {
+          opacity: 0.65;
+        }
+        80% {
+          opacity: 0.45;
+        }
+        100% {
+          transform: translateY(-110px) scale(1.1);
+          opacity: 0;
+        }
+      }
+
+      .particle {
+        animation: particleRise var(--dur, 9s) var(--delay, 0s) ease-in-out infinite;
+      }
+
+      /* Gentle wave breathing */
+      @keyframes waveShift {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        50% {
+          transform: translateX(-18px);
+        }
+      }
+
+      .wave-drift {
+        width: calc(100% + 40px);
+        margin-left: -20px;
+        animation: waveShift 14s ease-in-out infinite;
+      }
+
+      .wave-drift-slow {
+        width: calc(100% + 48px);
+        margin-left: -24px;
+        animation: waveShift 19s ease-in-out infinite reverse;
+      }
+
+      /* Gentle emblem levitation + halo pulse */
+      @keyframes floatLogo {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-5px);
+        }
+      }
+
+      @keyframes haloPulse {
+        0%,
+        100% {
+          opacity: 0.22;
+          transform: scale(0.95);
+        }
+        50% {
+          opacity: 0.46;
+          transform: scale(1.08);
+        }
+      }
+
+      .logo-float {
+        animation: floatLogo 4.8s ease-in-out infinite;
+      }
+
+      .logo-halo {
+        animation: haloPulse 4.2s ease-in-out infinite;
+      }
+
+      /* Animated gradient flow on top card edge */
+      @keyframes borderFlow {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Launch card */
+      .launch-card {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.93) 0%, rgba(246, 250, 255, 0.88) 100%);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow:
+          0 28px 70px -24px rgba(11, 70, 196, 0.24),
+          0 12px 30px -18px rgba(224, 27, 36, 0.12),
+          0 0 0 1px rgba(11, 70, 196, 0.1),
+          inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        transition:
+          transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .launch-card:hover {
+        transform: translateY(-4px);
+        box-shadow:
+          0 36px 80px -24px rgba(11, 70, 196, 0.3),
+          0 18px 36px -18px rgba(224, 27, 36, 0.18),
+          0 0 0 1px rgba(11, 70, 196, 0.16),
+          inset 0 1px 0 rgba(255, 255, 255, 1);
+      }
+
+      .launch-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3.5px;
+        background: linear-gradient(90deg, #e01b24, #ff545d, #0b46c4, #2563eb, #e01b24);
+        background-size: 240% 100%;
+        animation: borderFlow 6s ease infinite;
+      }
+
+      /* 3D Interactive Video KV Frame */
+      .kv-tilt-wrap {
+        perspective: 1200px;
+      }
+
+      .kv-frame {
+        transform-style: preserve-3d;
+        will-change: transform;
+        box-shadow:
+          0 30px 70px -25px rgba(7, 47, 143, 0.3),
+          0 10px 28px -14px rgba(224, 27, 36, 0.15),
+          0 0 0 1px rgba(255, 255, 255, 0.92),
+          0 0 0 2px rgba(11, 70, 196, 0.09);
+        transition:
+          transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.35s ease;
+      }
+
+      .kv-frame:hover {
+        box-shadow:
+          0 40px 85px -26px rgba(7, 47, 143, 0.38),
+          0 16px 36px -14px rgba(224, 27, 36, 0.2),
+          0 0 0 1px rgba(255, 255, 255, 1),
+          0 0 0 2px rgba(11, 70, 196, 0.15);
+      }
+
+      /* Primary gradient CTA button + ripple */
+      .btn-cta {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(95deg, #0b46c4 0%, #1d5ee6 42%, #e01b24 100%);
+        background-size: 160% 100%;
+        background-position: 0% 50%;
+        transition:
+          background-position 0.45s ease,
+          transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+          box-shadow 0.3s ease;
+      }
+
+      .btn-cta:hover {
+        background-position: 100% 50%;
+        transform: translateY(-2px) scale(1.01);
+        box-shadow:
+          0 18px 36px -10px rgba(11, 70, 196, 0.5),
+          0 12px 28px -10px rgba(224, 27, 36, 0.48);
+      }
+
+      .btn-cta:active {
+        transform: translateY(0) scale(0.985);
+      }
+
+      .btn-cta::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transform: translateX(-120%) skewX(-18deg);
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(255, 255, 255, 0.36) 50%,
+          transparent 100%
+        );
+        transition: transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .btn-cta:hover::after {
+        transform: translateX(120%) skewX(-18deg);
+      }
+
+      @keyframes rippleExpand {
+        from {
+          transform: translate(-50%, -50%) scale(0);
+          opacity: 0.55;
+        }
+        to {
+          transform: translate(-50%, -50%) scale(4);
+          opacity: 0;
+        }
+      }
+
+      .btn-ripple {
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        border-radius: 9999px;
+        background: rgba(255, 255, 255, 0.65);
+        pointer-events: none;
+        animation: rippleExpand 0.6s ease-out forwards;
+      }
+
+      /* Full-screen pre-redirect launch transition */
+      @keyframes overlayReveal {
+        from {
+          opacity: 0;
+          backdrop-filter: blur(0px);
+          -webkit-backdrop-filter: blur(0px);
+        }
+        to {
+          opacity: 1;
+          backdrop-filter: blur(22px);
+          -webkit-backdrop-filter: blur(22px);
+        }
+      }
+
+      @keyframes ringBurst {
+        0% {
+          transform: scale(0.4);
+          opacity: 0.75;
+        }
+        100% {
+          transform: scale(2.8);
+          opacity: 0;
+        }
+      }
+
+      @keyframes emblemPop {
+        0% {
+          opacity: 0;
+          transform: scale(0.68) translateY(16px);
+        }
+        65% {
+          opacity: 1;
+          transform: scale(1.05) translateY(-2px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @keyframes orbitSpin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes orbitSpinReverse {
+        from {
+          transform: rotate(360deg);
+        }
+        to {
+          transform: rotate(0deg);
+        }
+      }
+
+      @keyframes launchBar {
+        0% {
+          width: 0%;
+        }
+        55% {
+          width: 72%;
+        }
+        100% {
+          width: 100%;
+        }
+      }
+
+      @keyframes pageExit {
+        to {
+          opacity: 0;
+          transform: scale(0.96);
+          filter: blur(4px);
+        }
+      }
+
+      .page-exiting {
+        animation: pageExit 0.45s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      .launch-overlay {
+        animation: overlayReveal 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .launch-ring-1 {
+        animation: ringBurst 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+
+      .launch-ring-2 {
+        animation: ringBurst 1.3s 0.42s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      }
+
+      .launch-emblem {
+        animation: emblemPop 0.6s 0.08s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      .orbit-cw {
+        animation: orbitSpin 1.8s linear infinite;
+      }
+
+      .orbit-ccw {
+        animation: orbitSpinReverse 2.5s linear infinite;
+      }
+
+      .launch-bar-fill {
+        animation: launchBar 1.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      @keyframes checkPop {
+        0% {
+          transform: scale(0);
+          opacity: 0;
+        }
+        70% {
+          transform: scale(1.18);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .check-pop {
+        animation: checkPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      /* Interactive feature pill */
+      .feature-pill {
+        transition:
+          transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+          color 0.2s ease;
+      }
+      .feature-pill:hover {
+        transform: translateY(-2px);
+        color: #0b46c4;
+      }
+      .feature-pill:hover .feature-icon {
+        transform: scale(1.14) rotate(-4deg);
+      }
+      .feature-icon {
+        transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .enter-1,
+        .enter-2,
+        .enter-3,
+        .enter-4,
+        .orb-blue,
+        .orb-red,
+        .particle,
+        .wave-drift,
+        .wave-drift-slow,
+        .logo-float,
+        .logo-halo,
+        .launch-card::before,
+        .launch-overlay,
+        .launch-ring-1,
+        .launch-ring-2,
+        .launch-emblem,
+        .orbit-cw,
+        .orbit-ccw,
+        .page-exiting {
+          animation: none !important;
+        }
+        .kv-frame,
+        .launch-card,
+        .btn-cta,
+        .feature-pill {
+          transition: none !important;
+        }
+      }
+    </style>
+
+    <!-- React 18 & Babel Standalone -->
+    <script
+      crossorigin
+      src="https://unpkg.com/react@18/umd/react.production.min.js"
+    ></script>
+    <script
+      crossorigin
+      src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"
+    ></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+
+  <body class="antialiased selection:bg-khblue/15 selection:text-khblueDeep">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useCallback, useRef } = React;
+
+      // Google Apps Script Web App URL
+      const APPS_SCRIPT_URL =
+        'https://script.google.com/macros/s/AKfycbz89os3NuZ235Xj4z3LYYt73QUaplTOGPBNxvPaGIo2SkN1bwo3AMGkCnV8BewqBIo2Gg/exec';
+
+      // Asset paths (video stored in dedicated ./video/ folder)
+      const KV_VIDEO_URL = './video/kv-video.mp4';
+      const LOGO_IMAGE_URL = './assets/logo.png';
+      const LOGO_7JAN_URL = './assets/logo-7jan.png';
+
+      const PARTICLES = [
+        { left: '12%', bottom: '18%', size: 6, color: 'bg-khblue/35', dur: '9s', delay: '0s' },
+        { left: '26%', bottom: '12%', size: 5, color: 'bg-khred/30', dur: '11s', delay: '2s' },
+        { left: '48%', bottom: '14%', size: 7, color: 'bg-sky-400/35', dur: '10s', delay: '4s' },
+        { left: '68%', bottom: '16%', size: 5, color: 'bg-khred/30', dur: '12s', delay: '1s' },
+        { left: '84%', bottom: '20%', size: 6, color: 'bg-khblue/35', dur: '9.5s', delay: '3s' },
+        { left: '92%', bottom: '12%', size: 4, color: 'bg-sky-500/35', dur: '11.5s', delay: '5s' },
+      ];
+
+      /* Official ស្មារតីជាតិ — National Resilience Logo */
+      function BrandLogo({ className = 'h-10 w-auto' }) {
+        return (
+          <img
+            src={LOGO_IMAGE_URL}
+            alt="ស្មារតីជាតិ — National Resilience"
+            className={`${className} object-contain mix-blend-multiply select-none`}
+            draggable="false"
+          />
+        );
+      }
+
+      /* Official 7 មករា transparent emblem */
+      function Jan7Logo({ className = 'h-24 w-auto' }) {
+        return (
+          <img
+            src={LOGO_7JAN_URL}
+            alt="7 មករា — កម្ពុជារស់ កម្ពុជារឹងមាំ កម្ពុជារីកចម្រើន"
+            className={`${className} object-contain select-none`}
+            draggable="false"
+          />
+        );
+      }
+
+      /* Sweeping bottom wave ribbons with calm parallax drift */
+      function BottomWaves() {
+        return (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-x-0 bottom-0 -z-10 overflow-hidden leading-none"
+          >
+            <svg
+              viewBox="0 0 1440 200"
+              preserveAspectRatio="none"
+              className="wave-drift-slow h-[135px] sm:h-[170px] block"
+            >
+              <path
+                d="M0,126 C320,76 620,162 980,104 C1200,70 1340,84 1440,94 L1440,200 L0,200 Z"
+                fill="#0b46c4"
+                opacity="0.14"
+              />
+            </svg>
+            <svg
+              viewBox="0 0 1440 200"
+              preserveAspectRatio="none"
+              className="wave-drift absolute inset-x-0 bottom-0 h-[130px] sm:h-[165px] block"
+            >
+              <defs>
+                <linearGradient id="waveBlue" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#0b46c4" stopOpacity="0.92" />
+                  <stop offset="65%" stopColor="#1e5ee6" stopOpacity="0.88" />
+                  <stop offset="100%" stopColor="#072f8f" stopOpacity="0.95" />
+                </linearGradient>
+                <linearGradient id="waveRed" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#e01b24" stopOpacity="0.9" />
+                  <stop offset="55%" stopColor="#ff3b45" stopOpacity="0.85" />
+                  <stop offset="100%" stopColor="#c4121b" stopOpacity="0.92" />
+                </linearGradient>
+              </defs>
+
+              <path
+                d="M0,152 C280,98 620,188 1030,118 C1230,84 1350,82 1440,92 L1440,200 L0,200 Z"
+                fill="url(#waveRed)"
+              />
+              <path
+                d="M0,126 C260,150 560,205 910,148 C1170,106 1320,122 1440,136 L1440,200 L0,200 Z"
+                fill="url(#waveBlue)"
+              />
+            </svg>
+          </div>
+        );
+      }
+
+      /* Full-screen animated transition shown before redirect */
+      function LaunchOverlay({ active, stage }) {
+        if (!active) return null;
+
+        const isReady = stage === 'ready';
+
+        return (
+          <div
+            role="status"
+            aria-live="polite"
+            className="launch-overlay fixed inset-0 z-50 flex flex-col items-center justify-center px-6 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.96)_0%,rgba(228,239,254,0.94)_60%,rgba(219,234,254,0.92)_100%)]"
+          >
+            {/* Expanding shockwave rings */}
+            <div className="relative flex h-44 w-44 items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="launch-ring-1 absolute inset-0 rounded-full border-2 border-khblue/35"
+              />
+              <span
+                aria-hidden="true"
+                className="launch-ring-2 absolute inset-0 rounded-full border-2 border-khred/30"
+              />
+
+              {/* Dual counter-rotating orbital arcs */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 180 180"
+                className="orbit-cw absolute inset-0 h-full w-full"
+              >
+                <circle
+                  cx="90"
+                  cy="90"
+                  r="80"
+                  fill="none"
+                  stroke="#0b46c4"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeDasharray="115 390"
+                  opacity="0.85"
+                />
+              </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 180 180"
+                className="orbit-ccw absolute inset-3 h-[calc(100%-24px)] w-[calc(100%-24px)]"
+              >
+                <circle
+                  cx="90"
+                  cy="90"
+                  r="68"
+                  fill="none"
+                  stroke="#e01b24"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="88 340"
+                  opacity="0.85"
+                />
+              </svg>
+
+              {/* Glowing center emblem */}
+              <div className="launch-emblem relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_22px_50px_-14px_rgba(11,70,196,0.35)] ring-1 ring-khblue/15">
+                {isReady ? (
+                  <div className="check-pop flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-khblue to-khred text-white shadow-lg">
+                    <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                ) : (
+                  <Jan7Logo className="h-16 w-auto px-2" />
+                )}
+              </div>
+            </div>
+
+            {/* Text status */}
+            <h2 className="launch-emblem mt-8 font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              {isReady ? 'Launching Form...' : 'Opening Registration'}
+            </h2>
+            <p className="launch-emblem mt-2 text-sm font-medium text-slate-500 font-khmer">
+              {stage === 'connecting' && 'Connecting to secure portal...'}
+              {stage === 'loading' && 'Preparing your registration form...'}
+              {stage === 'ready' && 'Redirecting you now ✨'}
+            </p>
+
+            {/* Sleek progress bar */}
+            <div className="mt-7 w-full max-w-[260px] h-1.5 overflow-hidden rounded-full bg-khblue/10 ring-1 ring-khblue/10">
+              <div className="launch-bar-fill h-full rounded-full bg-gradient-to-r from-khblue via-sky-400 to-khred" />
+            </div>
+          </div>
+        );
+      }
+
+      function App() {
+        const [redirecting, setRedirecting] = useState(false);
+        const [launchStage, setLaunchStage] = useState('connecting');
+        const [videoProgress, setVideoProgress] = useState(0);
+        const [tilt, setTilt] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+        const [cardSpot, setCardSpot] = useState({ x: 50, y: 20, active: false });
+        const [ripple, setRipple] = useState(null);
+
+        const videoRef = useRef(null);
+        const kvRef = useRef(null);
+        const cardRef = useRef(null);
+
+        // Enforce silent autoplay across browsers
+        useEffect(() => {
+          const vid = videoRef.current;
+          if (!vid) return;
+          vid.muted = true;
+          vid.defaultMuted = true;
+          vid.play().catch(() => {
+            // Autoplay fallback handled by browser policy
+          });
+        }, []);
+
+        const triggerRedirect = useCallback(() => {
+          if (redirecting) return;
+          setRedirecting(true);
+          setLaunchStage('connecting');
+
+          setTimeout(() => setLaunchStage('loading'), 480);
+          setTimeout(() => setLaunchStage('ready'), 1020);
+          setTimeout(() => {
+            try {
+              window.sessionStorage.setItem('portal_redirected', '1');
+            } catch {
+              // Ignore blocked storage in sandboxed iframes
+            }
+            // location.replace() removes this page from browser history so Back cannot return here
+            try {
+              window.top.location.replace(APPS_SCRIPT_URL);
+            } catch {
+              window.location.replace(APPS_SCRIPT_URL);
+            }
+          }, 1480);
+        }, [redirecting]);
+
+        // Guard against browser back-forward cache (bfcache) restoring the frozen overlay
+        useEffect(() => {
+          function onPageShow(e) {
+            let redirected = false;
+            try {
+              redirected = window.sessionStorage.getItem('portal_redirected') === '1';
+            } catch {
+              // Ignore
+            }
+            if (e.persisted || redirected) {
+              try {
+                window.top.location.replace(APPS_SCRIPT_URL);
+              } catch {
+                window.location.replace(APPS_SCRIPT_URL);
+              }
+            }
+          }
+          window.addEventListener('pageshow', onPageShow);
+          return () => window.removeEventListener('pageshow', onPageShow);
+        }, []);
+
+        function handleClick(e) {
+          e.preventDefault();
+          const rect = e.currentTarget.getBoundingClientRect();
+          setRipple({
+            x: e.clientX - rect.left,
+            y: e.clientY - rect.top,
+            id: Date.now(),
+          });
+          triggerRedirect();
+        }
+
+        // Allow launching with Enter key
+        useEffect(() => {
+          function onKeyDown(e) {
+            if (e.key === 'Enter') {
+              triggerRedirect();
+            }
+          }
+          window.addEventListener('keydown', onKeyDown);
+          return () => window.removeEventListener('keydown', onKeyDown);
+        }, [triggerRedirect]);
+
+        // 3D interactive tilt on Video KV frame
+        function handleKvMove(e) {
+          const rect = kvRef.current?.getBoundingClientRect();
+          if (!rect) return;
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          setTilt({
+            rx: (0.5 - py) * 7,
+            ry: (px - 0.5) * 8,
+            gx: px * 100,
+            gy: py * 100,
+            active: true,
+          });
+        }
+
+        function handleKvLeave() {
+          setTilt({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+        }
+
+        // Soft spotlight inside Launch Card
+        function handleCardMove(e) {
+          const rect = cardRef.current?.getBoundingClientRect();
+          if (!rect) return;
+          setCardSpot({
+            x: ((e.clientX - rect.left) / rect.width) * 100,
+            y: ((e.clientY - rect.top) / rect.height) * 100,
+            active: true,
+          });
+        }
+
+        function handleCardLeave() {
+          setCardSpot((prev) => ({ ...prev, active: false }));
+        }
+
+        function handleTimeUpdate() {
+          const vid = videoRef.current;
+          if (!vid || !vid.duration) return;
+          setVideoProgress((vid.currentTime / vid.duration) * 100);
+        }
+
+        return (
+          <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between kv-bg">
+            {/* Ambient animated background layers */}
+            <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+              <div className="dot-grid absolute inset-0 opacity-75" />
+              <div className="orb-blue absolute -top-24 right-[-8%] h-[500px] w-[420px] rounded-full bg-blue-400/20 blur-3xl" />
+              <div className="orb-red absolute -top-16 left-[-8%] h-[420px] w-[380px] rounded-full bg-rose-300/20 blur-3xl" />
+
+              {/* Subtle rising ambient sparks */}
+              {PARTICLES.map((p, i) => (
+                <span
+                  key={i}
+                  className={`particle absolute rounded-full ${p.color}`}
+                  style={{
+                    left: p.left,
+                    bottom: p.bottom,
+                    width: p.size,
+                    height: p.size,
+                    '--dur': p.dur,
+                    '--delay': p.delay,
+                  }}
+                />
+              ))}
+            </div>
+
+            <BottomWaves />
+
+            {/* Subtle Top Brand Bar */}
+            <header className="enter-1 w-full max-w-[1180px] mx-auto px-6 pt-6 flex items-center justify-between">
+              <div className="group flex items-center gap-3.5 cursor-default">
+                <BrandLogo className="h-9 sm:h-11 w-auto transition-transform duration-300 group-hover:scale-[1.03]" />
+                <span className="hidden sm:block h-7 w-px bg-khblue/15" />
+                <div className="hidden sm:flex flex-col leading-tight">
+                  <span className="text-xs font-bold tracking-tight text-slate-800">
+                    7 មករា Portal
+                  </span>
+                  <span className="font-khmer text-[10.5px] font-medium text-slate-500">
+                    កម្ពុជារស់ · កម្ពុជារឹងមាំ · កម្ពុជារីកចម្រើន
+                  </span>
+                </div>
+              </div>
+
+              <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-khblue/15 bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-khblue shadow-sm backdrop-blur-md transition hover:border-khblue/30 hover:bg-white">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                System Online
+              </span>
+            </header>
+
+            {/* Wide Two-Column Banner Section */}
+            <main
+              className={`flex-1 flex items-center w-full max-w-[1180px] mx-auto px-6 py-8 lg:py-10 transition-all ${
+                redirecting ? 'page-exiting' : ''
+              }`}
+            >
+              <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-10">
+                {/* LEFT: Interactive 3D Dynamic Video KV Banner */}
+                <section className="enter-2 lg:col-span-8">
+                  <div
+                    className="kv-tilt-wrap"
+                    onMouseMove={handleKvMove}
+                    onMouseLeave={handleKvLeave}
+                  >
+                    <div
+                      ref={kvRef}
+                      className="kv-frame relative overflow-hidden rounded-[1.75rem] bg-white p-1.5 sm:p-2"
+                      style={{
+                        transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                      }}
+                    >
+                      <div className="relative overflow-hidden rounded-[1.35rem] aspect-[16/9] bg-[#eef5ff]">
+                        <video
+                          ref={videoRef}
+                          src={KV_VIDEO_URL}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          preload="auto"
+                          onTimeUpdate={handleTimeUpdate}
+                          aria-label="7 មករា — Dynamic Video KV"
+                          className="h-full w-full object-cover object-center block"
+                        />
+
+                        {/* Subtle interactive glossy sheen */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                          style={{
+                            opacity: tilt.active ? 1 : 0,
+                            background: `radial-gradient(420px circle at ${tilt.gx}% ${tilt.gy}%, rgba(255, 255, 255, 0.22), transparent 60%)`,
+                          }}
+                        />
+
+                        {/* Ultra-slim live video playback progress bar */}
+                        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[3px] bg-black/15">
+                          <div
+                            className="h-full bg-gradient-to-r from-khblue via-sky-400 to-khred transition-[width] duration-150 ease-linear"
+                            style={{ width: `${videoProgress}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Interactive Feature Strip below KV */}
+                  <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-slate-600">
+                    <span className="feature-pill inline-flex items-center gap-1.5 cursor-default">
+                      <span className="feature-icon flex h-5 w-5 items-center justify-center rounded-md bg-khblue/10 text-khblue">
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l8 3v6c0 4.97-3.43 8.85-8 10-4.57-1.15-8-5.03-8-10V6l8-3z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4" />
+                        </svg>
+                      </span>
+                      Official Portal
+                    </span>
+                    <span className="feature-pill inline-flex items-center gap-1.5 cursor-default">
+                      <span className="feature-icon flex h-5 w-5 items-center justify-center rounded-md bg-khred/10 text-khred">
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M13 2L3 14h7l-1 8 10-12h-7l1-8z" />
+                        </svg>
+                      </span>
+                      One-Click Access
+                    </span>
+                    <span className="feature-pill inline-flex items-center gap-1.5 cursor-default">
+                      <span className="feature-icon flex h-5 w-5 items-center justify-center rounded-md bg-sky-500/10 text-sky-700">
+                        <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                          <circle cx="12" cy="12" r="9" />
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M2.5 12h19M12 3a15 15 0 010 18M12 3a15 15 0 000 18" />
+                        </svg>
+                      </span>
+                      Google Apps Script
+                    </span>
+                  </div>
+                </section>
+
+                {/* RIGHT: Interactive Registration Launch Card */}
+                <aside className="enter-3 lg:col-span-4 flex justify-center lg:justify-end">
+                  <div
+                    ref={cardRef}
+                    onMouseMove={handleCardMove}
+                    onMouseLeave={handleCardLeave}
+                    className="launch-card w-full max-w-[360px] rounded-[1.75rem] px-7 py-8 sm:px-8 sm:py-9 text-center"
+                  >
+                    {/* Cursor-tracking ambient spotlight */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+                      style={{
+                        opacity: cardSpot.active ? 1 : 0,
+                        background: `radial-gradient(280px circle at ${cardSpot.x}% ${cardSpot.y}%, rgba(11, 70, 196, 0.1), rgba(224, 27, 36, 0.06) 45%, transparent 72%)`,
+                      }}
+                    />
+
+                    {/* Floating 7 មករា Logo with Soft Breathing Halo */}
+                    <div className="relative z-10 flex justify-center">
+                      <div className="relative inline-flex items-center justify-center">
+                        <div
+                          aria-hidden="true"
+                          className="logo-halo pointer-events-none absolute inset-2 rounded-full bg-gradient-to-tr from-khblue/35 via-sky-300/20 to-khred/35 blur-xl"
+                        />
+                        <div className="logo-float relative">
+                          <Jan7Logo className="h-[5.5rem] sm:h-24 w-auto drop-shadow-[0_6px_16px_rgba(11,70,196,0.12)]" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="relative z-10 mt-4 inline-flex items-center gap-1.5 rounded-full bg-khblue/[0.07] px-3 py-1 text-[11px] font-bold tracking-wide uppercase text-khblue">
+                      Official Gateway
+                    </div>
+
+                    <h1 className="relative z-10 mt-4 font-display text-2xl sm:text-[1.7rem] font-extrabold tracking-tight text-slate-900">
+                      Registration
+                    </h1>
+                    <p className="relative z-10 mt-1.5 text-sm leading-relaxed text-slate-500">
+                      Click the button below to continue to the registration form.
+                    </p>
+
+                    <div className="relative z-10 my-6 h-px w-full bg-gradient-to-r from-transparent via-khblue/20 to-transparent" />
+
+                    {/* Status row */}
+                    <div className="relative z-10 inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-50 px-3.5 py-1.5 text-[11.5px] font-semibold text-emerald-700">
+                      <span className="relative flex h-2 w-2">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                      </span>
+                      Registration Open
+                    </div>
+
+                    {/* Primary Redirect Button with Ripple & Shimmer */}
+                    <a
+                      href={APPS_SCRIPT_URL}
+                      target="_top"
+                      onClick={handleClick}
+                      aria-disabled={redirecting}
+                      className={`btn-cta group relative z-10 mt-6 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgba(11,70,196,0.45)] focus:outline-none focus:ring-4 focus:ring-khblue/25 ${
+                        redirecting ? 'pointer-events-none opacity-95 scale-[0.99]' : ''
+                      }`}
+                    >
+                      {ripple && (
+                        <span
+                          key={ripple.id}
+                          className="btn-ripple"
+                          style={{ left: ripple.x, top: ripple.y }}
+                        />
+                      )}
+                      {redirecting ? (
+                        <>
+                          <svg className="w-4 h-4 animate-spin relative z-10" viewBox="0 0 24 24" fill="none">
+                            <circle
+                              className="opacity-25"
+                              cx="12"
+                              cy="12"
+                              r="10"
+                              stroke="currentColor"
+                              strokeWidth="3.5"
+                            />
+                            <path
+                              className="opacity-95"
+                              fill="currentColor"
+                              d="M4 12a8 8 0 018-8v3.5a4.5 4.5 0 00-4.5 4.5H4z"
+                            />
+                          </svg>
+                          <span className="relative z-10">Opening Registration...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="relative z-10">Register Here</span>
+                          <svg
+                            className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2.3"
+                          >
+                            <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14m-6-6l6 6-6 6" />
+                          </svg>
+                        </>
+                      )}
+                    </a>
+
+                    <p className="relative z-10 mt-4 flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+                      <svg className="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <rect x="4" y="11" width="16" height="9" rx="2" />
+                        <path strokeLinecap="round" d="M8 11V7a4 4 0 018 0v4" />
+                      </svg>
+                      <span>Direct HTTPS redirect · Press</span>
+                      <kbd className="rounded border border-slate-200 bg-white/80 px-1 py-0.5 text-[9.5px] font-semibold text-slate-500">
+                        Enter
+                      </kbd>
+                    </p>
+                  </div>
+                </aside>
+              </div>
+            </main>
+
+            {/* Footer sitting cleanly over the KV waves */}
+            <footer
+              className={`enter-4 w-full max-w-[1180px] mx-auto px-6 pb-5 pt-4 text-center ${
+                redirecting ? 'page-exiting' : ''
+              }`}
+            >
+              <p className="inline-flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-full border border-white/25 bg-[#072f8f]/55 px-4 py-2 text-xs text-white/90 shadow-lg backdrop-blur-md transition hover:bg-[#072f8f]/65">
+                <span>Any issue please kindly contact</span>
+                <a
+                  href="https://t.me/smrdy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-white underline decoration-rose-300 underline-offset-2 hover:text-rose-200 transition"
+                >
+                  @smrdy
+                </a>
+                <span>on Telegram or visit</span>
+                <a
+                  href="https://smrdy.xyz"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-white underline decoration-sky-200 underline-offset-2 hover:text-sky-200 transition"
+                >
+                  smrdy.xyz
+                </a>
+              </p>
+            </footer>
+
+            {/* Full-screen Launch Animation Overlay before redirect */}
+            <LaunchOverlay active={redirecting} stage={launchStage} />
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>

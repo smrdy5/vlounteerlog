@@ -1,0 +1,10 @@
+{
+  "name": "apps-script-redirect-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local dev server for the React + Tailwind Google Apps Script redirect page",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  }
+}
